@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>रिफंड हेतु आवेदन पत्र प्राप्ति</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 10px;
+      background-color: #f4f6f9;
+      user-select: none;
+    }
+    
+    /* Compact Sticky Header Bar */
+    .controls {
+      background: #ffffff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      margin-bottom: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* Minimalist Action Buttons */
+    button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 7px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+    button:hover { background-color: #0056b3; }
+    
+    .btn-icon-only {
+      padding: 7px 12px;
+      font-size: 15px;
+    }
+    
+    .btn-green { background-color: #28a745; }
+    .btn-green:hover { background-color: #218838; }
+    .btn-danger { background-color: #dc3545; }
+    .btn-danger:hover { background-color: #c82333; }
+    .btn-reset { background-color: #ff9800; color: #fff; }
+    .btn-reset:hover { background-color: #e68a00; }
+    
+    .btn-tool-active {
+      background-color: #17a2b8 !important;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    /* Toggle Drag Button State */
+    .btn-drag-off { background-color: #6c757d; }
+    .btn-drag-on { background-color: #e0a800; color: #000; font-weight: bold; }
+
+    /* Floating / Collapsible Tool Panels */
+    .slider-section {
+      display: none;
+      background: #f8f9fa;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid #d0d7de;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slider-row label {
+      font-size: 12px;
+      font-weight: bold;
+      color: #333;
+      min-width: 100px;
+    }
+
+    .stepper-btn {
+      background: #e2e6ea;
+      color: #333;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .stepper-btn:hover { background: #d3d9df; }
+
+    input[type=range] {
+      flex: 1;
+      height: 6px;
+      border-radius: 5px;
+      background: #c2c9d6;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .val-badge {
+      font-size: 12px;
+      font-weight: bold;
+      min-width: 45px;
+      text-align: right;
+      color: #007bff;
+    }
+
+    #form-wrapper {
+      position: relative;
+      display: inline-block;
+      border: 2px dashed #bbb;
+      background: #fff;
+    }
+
+    #bg-image {
+      max-width: 100%;
+      display: block;
+    }
+
+    /* Text Input Styling */
+    .text-input-field {
+      position: absolute;
+      background: transparent;
+      border: 1.5px dashed transparent;
+      outline: none;
+      color: #000000 !important;
+      font-weight: 800 !important;
+      line-height: 1.1;
+      resize: none;
+      overflow: hidden;
+      padding: 1px 2px;
+      touch-action: none;
+    }
+    
+    .text-input-field.selected {
+      border: 1.5px dashed #dc3545;
+      background: rgba(255, 255, 255, 0.45);
+      z-index: 10;
+    }
+
+    .drag-active {
+      cursor: move !important;
+    }
+
+    @media print {
+      .controls, .instructions { display: none !important; }
+      body { padding: 0; background: white; }
+      #form-wrapper { border: none; }
+      .text-input-field {
+        border: none !important;
+        background: transparent !important;
+        color: #000000 !important;
+        font-weight: 800 !important;
+      }
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+    }
+
+    .file-input-wrapper input[type=file] {
+      font-size: 100px;
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="controls">
+    <div class="top-bar">
+      <!-- Image Upload -->
+      <div class="file-input-wrapper">
+        <button class="btn-green">📁 Load Image</button>
+        <input type="file" id="image-loader" accept="image/*">
+      </div>
+
+      <!-- Plus Icon Button -->
+      <button class="btn-green btn-icon-only" onclick="addTextBox()" title="Add Row Below">➕</button>
+
+      <!-- Minimalist Control Mode Toggles -->
+      <button id="btn-sec-font" onclick="toggleSection('sec-font')" title="Text Size">🔍</button>
+      <button id="btn-sec-box" onclick="toggleSection('sec-box')" title="Box Width & Height">🔲</button>
+      <button id="btn-sec-pos" onclick="toggleSection('sec-pos')" title="X & Y Position">🎯</button>
+      <button id="drag-toggle-btn" class="btn-drag-off" onclick="toggleDragMode()" title="Toggle Touch Drag">🖐️ Drag: OFF</button>
+
+      <!-- Utility Actions -->
+      <button class="btn-reset" onclick="resetToDefaultSettings()" title="Reset Defaults">🔄</button>
+      <button class="btn-green" onclick="saveFormAsImageFast()">💾 Save</button>
+      <button class="btn-danger" onclick="clearAllInputs()">Clear</button>
+      <button onclick="window.print()">🖨️ Print</button>
+    </div>
+
+    <!-- 1. Text Size Scaler Panel -->
+    <div class="slider-section" id="sec-font">
+      <div class="slider-row">
+        <label>🔍 Text Size:</label>
+        <button class="stepper-btn" onclick="stepVal('slider-f', -1)">➖</button>
+        <input type="range" id="slider-f" min="2" max="120" value="18" oninput="applyAdjustments()">
+        <button class="stepper-btn" onclick="stepVal('slider-f', 1)">➕</button>
+        <span class="val-badge" id="val-f">18px</span>
+      </div>
+    </div>
+
+    <!-- 2. Box Width & Height Panel -->
+    <div class="slider-section" id="sec-box">
+      <div class="slider-row">
+        <label>📐 Row Width:</label>
+        <button class="stepper-btn" onclick="stepVal('slider-w', -2)">➖</button>
+        <input type="range" id="slider-w" min="20" max="1500" value="280" oninput="applyAdjustments()">
+        <button class="stepper-btn" onclick="stepVal('slider-w', 2)">➕</button>
+        <span class="val-badge" id="val-w">280px</span>
+      </div>
+      <div class="slider-row">
+        <label>📏 Row Height:</label>
+        <button class="stepper-btn" onclick="stepVal('slider-h', -1)">➖</button>
+        <input type="range" id="slider-h" min="8" max="300" value="32" oninput="applyAdjustments()">
+        <button class="stepper-btn" onclick="stepVal('slider-h', 1)">➕</button>
+        <span class="val-badge" id="val-h">32px</span>
+      </div>
+    </div>
+
+    <!-- 3. X & Y Position Panel -->
+    <div class="slider-section" id="sec-pos">
+      <div class="slider-row">
+        <label>↔️ X-Position:</label>
+        <button class="stepper-btn" onclick="stepVal('slider-x', -1)">➖</button>
+        <input type="range" id="slider-x" min="0" max="2000" value="50" oninput="applyAdjustments()">
+        <button class="stepper-btn" onclick="stepVal('slider-x', 1)">➕</button>
+        <span class="val-badge" id="val-x">50px</span>
+      </div>
+      <div class="slider-row">
+        <label>↕️ Y-Position:</label>
+        <button class="stepper-btn" onclick="stepVal('slider-y', -1)">➖</button>
+        <input type="range" id="slider-y" min="0" max="3000" value="50" oninput="applyAdjustments()">
+        <button class="stepper-btn" onclick="stepVal('slider-y', 1)">➕</button>
+        <span class="val-badge" id="val-y">50px</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="form-wrapper">
+    <img id="bg-image" src="" alt="Pehle Image Upload Karein" style="display: none;">
+  </div>
+
+  <script>
+    const imageLoader = document.getElementById('image-loader');
+    const bgImage = document.getElementById('bg-image');
+    const formWrapper = document.getElementById('form-wrapper');
+    const dragToggleBtn = document.getElementById('drag-toggle-btn');
+
+    const sliderX = document.getElementById('slider-x');
+    const sliderY = document.getElementById('slider-y');
+    const sliderW = document.getElementById('slider-w');
+    const sliderH = document.getElementById('slider-h');
+    const sliderF = document.getElementById('slider-f');
+
+    let fieldCount = 0;
+    let activeBox = null;
+    let isDragMode = false;
+
+    let lastSettings = { x: 40, y: 40, width: 280, height: 32, fontSize: 18 };
+    const DEFAULT_SETTINGS = { x: 40, y: 40, width: 280, height: 32, fontSize: 18 };
+
+    // Image Upload
+    imageLoader.addEventListener('change', function(e) {
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        bgImage.src = event.target.result;
+        bgImage.style.display = 'block';
+        bgImage.onload = function() {
+          sliderX.max = bgImage.clientWidth || 2000;
+          sliderY.max = bgImage.clientHeight || 3000;
+          sliderW.max = bgImage.clientWidth || 1500;
+        }
+      }
+      if (e.target.files[0]) {
+        reader.readAsDataURL(e.target.files[0]);
+      }
+    });
+
+    // Accordion Tool Panel Toggle
+    function toggleSection(secId) {
+      const targetSec = document.getElementById(secId);
+      const isCurrentlyOpen = targetSec.style.display === 'flex';
+
+      // Close all sections
+      document.querySelectorAll('.slider-section').forEach(sec => sec.style.display = 'none');
+      document.querySelectorAll('.top-bar button').forEach(btn => btn.classList.remove('btn-tool-active'));
+
+      // If it wasn't open, open it
+      if (!isCurrentlyOpen) {
+        targetSec.style.display = 'flex';
+        const activeBtnId = secId.replace('sec-', 'btn-sec-');
+        const activeBtn = document.getElementById(activeBtnId);
+        if (activeBtn) activeBtn.classList.add('btn-tool-active');
+      }
+    }
+
+    // Precision Stepper (+ / - Buttons)
+    function stepVal(sliderId, change) {
+      const slider = document.getElementById(sliderId);
+      let newVal = parseInt(slider.value) + change;
+      newVal = Math.max(parseInt(slider.min), Math.min(parseInt(slider.max), newVal));
+      slider.value = newVal;
+      applyAdjustments();
+    }
+
+    // Toggle Touch Drag
+    function toggleDragMode() {
+      isDragMode = !isDragMode;
+      if (isDragMode) {
+        dragToggleBtn.className = "btn-drag-on";
+        dragToggleBtn.innerText = "🖐️ Drag: ON";
+      } else {
+        dragToggleBtn.className = "btn-drag-off";
+        dragToggleBtn.innerText = "🖐️ Drag: OFF";
+      }
+      
+      document.querySelectorAll('.text-input-field').forEach(box => {
+        if (isDragMode) box.classList.add('drag-active');
+        else box.classList.remove('drag-active');
+      });
+    }
+
+    // Add Box Directly Below Active/Last Box
+    function addTextBox() {
+      if (!bgImage.src || bgImage.style.display === 'none') {
+        alert('Pehle form ki image upload karein!');
+        return;
+      }
+
+      fieldCount++;
+      const input = document.createElement('textarea');
+      input.className = 'text-input-field' + (isDragMode ? ' drag-active' : '');
+      input.id = 'box-' + fieldCount;
+      input.placeholder = `Row ${fieldCount}`;
+
+      let initX = lastSettings.x; 
+      let initY = lastSettings.y + lastSettings.height + 4; // Auto placement below
+
+      input.style.left = initX + 'px';
+      input.style.top = initY + 'px';
+      input.style.width = lastSettings.width + 'px';
+      input.style.height = lastSettings.height + 'px';
+      input.style.fontSize = lastSettings.fontSize + 'px';
+
+      makeDraggable(input);
+
+      input.addEventListener('focus', function() { setActiveBox(input); });
+      input.addEventListener('click', function(e) { 
+        e.stopPropagation(); 
+        setActiveBox(input); 
+      });
+
+      formWrapper.appendChild(input);
+      setActiveBox(input);
+    }
+
+    // Drag Functionality
+    function makeDraggable(el) {
+      let isDragging = false;
+      let startX, startY, initialLeft, initialTop;
+
+      const startMove = (e) => {
+        if (!isDragMode) return;
+        isDragging = true;
+        setActiveBox(el);
+
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+        startX = clientX;
+        startY = clientY;
+        initialLeft = parseInt(el.style.left, 10) || 0;
+        initialTop = parseInt(el.style.top, 10) || 0;
+      };
+
+      const doMove = (e) => {
+        if (!isDragging || !isDragMode) return;
+        e.preventDefault();
+
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+        let newX = Math.max(0, initialLeft + (clientX - startX));
+        let newY = Math.max(0, initialTop + (clientY - startY));
+
+        el.style.left = newX + 'px';
+        el.style.top = newY + 'px';
+
+        sliderX.value = newX;
+        sliderY.value = newY;
+        lastSettings.x = newX;
+        lastSettings.y = newY;
+        updateLabels();
+      };
+
+      const stopMove = () => { isDragging = false; };
+
+      el.addEventListener('mousedown', startMove);
+      document.addEventListener('mousemove', doMove);
+      document.addEventListener('mouseup', stopMove);
+
+      el.addEventListener('touchstart', startMove, { passive: false });
+      document.addEventListener('touchmove', doMove, { passive: false });
+      document.addEventListener('touchend', stopMove);
+    }
+
+    // Set Active Box
+    function setActiveBox(box) {
+      clearSelection();
+      activeBox = box;
+      activeBox.classList.add('selected');
+
+      const currentX = parseInt(activeBox.style.left) || 0;
+      const currentY = parseInt(activeBox.style.top) || 0;
+      const currentW = parseInt(activeBox.style.width) || 280;
+      const currentH = parseInt(activeBox.style.height) || 32;
+      const currentF = parseInt(activeBox.style.fontSize) || 18;
+
+      sliderX.value = currentX;
+      sliderY.value = currentY;
+      sliderW.value = currentW;
+      sliderH.value = currentH;
+      sliderF.value = currentF;
+
+      lastSettings = { x: currentX, y: currentY, width: currentW, height: currentH, fontSize: currentF };
+      updateLabels();
+    }
+
+    function clearSelection() {
+      document.querySelectorAll('.text-input-field').forEach(el => el.classList.remove('selected'));
+      activeBox = null;
+    }
+
+    // ✌️ 2-Finger Touch Gesture to Deselect Active Box
+    document.addEventListener('touchstart', function(e) {
+      if (e.touches.length === 2) {
+        clearSelection();
+      }
+    });
+
+    // Apply Adjustments from Sliders
+    function applyAdjustments() {
+      if (!activeBox) return;
+
+      activeBox.style.left = sliderX.value + 'px';
+      activeBox.style.top = sliderY.value + 'px';
+      activeBox.style.width = sliderW.value + 'px';
+      activeBox.style.height = sliderH.value + 'px';
+      activeBox.style.fontSize = sliderF.value + 'px';
+
+      lastSettings = {
+        x: parseInt(sliderX.value),
+        y: parseInt(sliderY.value),
+        width: parseInt(sliderW.value),
+        height: parseInt(sliderH.value),
+        fontSize: parseInt(sliderF.value)
+      };
+
+      updateLabels();
+    }
+
+    function resetToDefaultSettings() {
+      lastSettings = { ...DEFAULT_SETTINGS };
+      if (activeBox) {
+        sliderX.value = DEFAULT_SETTINGS.x;
+        sliderW.value = DEFAULT_SETTINGS.width;
+        sliderH.value = DEFAULT_SETTINGS.height;
+        sliderF.value = DEFAULT_SETTINGS.fontSize;
+        applyAdjustments();
+      }
+      alert('Settings Reset Ho Gayi Hain!');
+    }
+
+    function updateLabels() {
+      document.getElementById('val-x').innerText = sliderX.value + 'px';
+      document.getElementById('val-y').innerText = sliderY.value + 'px';
+      document.getElementById('val-w').innerText = sliderW.value + 'px';
+      document.getElementById('val-h').innerText = sliderH.value + 'px';
+      document.getElementById('val-f').innerText = sliderF.value + 'px';
+    }
+
+    // Fast Canvas Image Export
+    function saveFormAsImageFast() {
+      if (!bgImage.src || bgImage.style.display === 'none') {
+        alert('Pehle image upload karein!');
+        return;
+      }
+
+      clearSelection();
+
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = bgImage.src;
+
+      img.onload = function() {
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+
+        ctx.drawImage(img, 0, 0);
+
+        const scaleX = img.naturalWidth / bgImage.clientWidth;
+        const scaleY = img.naturalHeight / bgImage.clientHeight;
+
+        const textFields = document.querySelectorAll('.text-input-field');
+        textFields.forEach(field => {
+          if (field.value.trim() !== "") {
+            const fontPx = parseFloat(field.style.fontSize) * scaleY;
+            ctx.font = `800 ${fontPx}px Arial`;
+            ctx.fillStyle = '#000000';
+            ctx.textBaseline = 'top';
+
+            const leftPx = parseFloat(field.style.left) * scaleX + (2 * scaleX);
+            const topPx = parseFloat(field.style.top) * scaleY + (2 * scaleY);
+
+            const lines = field.value.split('\n');
+            lines.forEach((line, index) => {
+              ctx.fillText(line, leftPx, topPx + (index * fontPx * 1.1));
+            });
+          }
+        });
+
+        const link = document.createElement('a');
+        link.download = 'refund_aavedan_' + Date.now() + '.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      };
+    }
+
+    function clearAllInputs() {
+      if(confirm('Kya aap sabhi text boxes ka text khali karna chahte hain?')) {
+        document.querySelectorAll('.text-input-field').forEach(field => field.value = '');
+      }
+    }
+  </script>
+</body>
+</html>
